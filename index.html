@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#cfe6ee">
+<!-- iPhone: open full-screen from the home screen ("Add to Home Screen" in Safari) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rumor Mill">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Rumor Mill</title>
+  <script type="module" crossorigin src="./assets/index-CoQrH2Ud.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DuXjN0L_.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <header id="hud">
+    <div class="chips">
+      <div class="chip">
+        <span class="chip-icon">💬</span>
+        <div><div class="chip-value" id="influence">0</div><div class="chip-sub"><span id="ips">0</span>/s<span class="lv" id="legendLv" hidden></span></div></div>
+      </div>
+      <div class="chip">
+        <span class="chip-icon">👥</span>
+        <div><div class="chip-value" id="believers">0</div><div class="chip-sub">×<span id="believerMult">1.00</span> income</div></div>
+      </div>
+    </div>
+    <button id="rumorCard" aria-label="Open the rumor">
+      <div class="era-row"><span class="era" id="eraName">The Village</span><span class="era-next" id="eraNext"></span></div>
+      <p id="rumorText"></p>
+      <div class="mini-bars">
+        <span class="mini"><i class="cred-dot"></i>Credibility <b id="credMini">60</b></span>
+        <span class="mini"><i class="juice-dot"></i>Juiciness <b id="juiceMini">50</b></span>
+        <span class="risk" id="riskPill">Debunk risk: Low</span>
+      </div>
+    </button>
+    <div id="ticker"><span class="ticker-tag">📰</span><div class="ticker-window"><span id="tickerTrack"></span></div></div>
+    <div id="buffs"></div>
+  </header>
+
+  <div id="floatLayer"></div>
+
+  <footer id="dock">
+    <button id="eventPill" hidden><span class="ev-icon" id="eventIcon">📜</span><span class="ev-text"><b>Fresh gossip!</b><small id="eventTimer"></small></span></button>
+    <button id="whisperBtn">
+      <span class="whisper-label">Whisper</span>
+      <span class="whisper-gain" id="whisperGain">+1</span>
+    </button>
+
+    <button id="sheetHandle" aria-label="Hide or show the panel"><i></i></button>
+    <div id="sheet">
+      <section class="pane" data-pane="spreaders">
+        <div class="pane-head">
+          <h2>Spreaders</h2>
+          <span class="seg" id="buyMode">
+            <button data-mode="1" class="on">×1</button><button data-mode="10">×10</button><button data-mode="max">Max</button>
+          </span>
+        </div>
+        <div id="spreaderList"></div>
+      </section>
+
+      <section class="pane" data-pane="upgrades" hidden>
+        <div class="pane-head"><h2>Upgrades</h2></div>
+        <div id="upgradeList"></div>
+        <div class="bought-list" id="boughtList"></div>
+      </section>
+
+      <section class="pane" data-pane="rumor" hidden>
+        <div class="pane-head"><h2>The Rumor</h2><span class="note" id="mutationNote"></span></div>
+        <div class="era-progress" id="eraProgress">
+          <div class="ep-label"><span id="epText"></span><b id="epPct"></b></div>
+          <div class="bar era-bar"><i id="epBar"></i></div>
+        </div>
+        <p class="rumor-full" id="rumorFull"></p>
+        <ul class="history" id="rumorHistory"></ul>
+        <div class="bars">
+          <div class="bar-row"><span>Credibility</span><div class="bar cred"><i id="credBar"></i></div><b id="credNum"></b></div>
+          <div class="bar-row"><span>Juiciness</span><div class="bar juice"><i id="juiceBar"></i></div><b id="juiceNum"></b></div>
+        </div>
+        <p class="note" id="effects"></p>
+        <div class="tweak">
+          <button class="btn" id="factBtn">🔍 Fact-check<small>+Credibility, −Juiciness · <span id="factCost"></span></small></button>
+          <button class="btn" id="embBtn">✨ Embellish<small>+Juiciness, −Credibility · <span id="embCost"></span></small></button>
+        </div>
+        <p class="note" id="riskNote"></p>
+        <p class="note">Juicy rumors earn more Influence. Credible rumors win more Believers, and Believers multiply everything. But the less credible a rumor gets, the more likely fact-checkers <b>debunk</b> it and Believers walk away.</p>
+      </section>
+
+      <section class="pane" data-pane="legend" hidden>
+        <div class="pane-head"><h2>Legend</h2><span class="note" id="loreNote"></span></div>
+        <div class="legend-card">
+          <p id="legendPitch"></p>
+          <div class="bar era-bar" id="legendBarWrap"><i id="legendBar"></i></div>
+          <button class="buy legend-btn" id="legendBtn"><span id="legendAct">Let it become Legend</span><small id="legendGain"></small></button>
+          <p class="note" id="legendHint"></p>
+        </div>
+        <div class="pane-head"><h2>Lore tree</h2><span class="note" id="loreBalance"></span></div>
+        <div id="loreTree"></div>
+        <div class="pane-head"><h2>Hall of Legends</h2></div>
+        <ol class="hall" id="hallList"></ol>
+        <p class="note myth-teaser" id="mythTeaser"></p>
+      </section>
+
+      <section class="pane" data-pane="more" hidden>
+        <div class="pane-head"><h2>Achievements</h2><span class="note" id="achNote"></span></div>
+        <div class="ach-grid" id="achGrid"></div>
+        <div class="pane-head"><h2>Stats</h2></div>
+        <table class="stats" id="statsTable"></table>
+        <div class="pane-head"><h2>Save</h2></div>
+        <p class="note">Saves automatically every 30 seconds and when you leave. <span id="storageNote"></span></p>
+        <div class="row">
+          <button class="btn" id="saveBtn">Save now</button>
+          <button class="btn" id="exportBtn">Export</button>
+          <button class="btn" id="importBtn">Import</button>
+        </div>
+        <textarea id="saveBox" placeholder="Exported save appears here. Paste a save here, then tap Import."></textarea>
+        <div class="row"><button class="btn danger" id="resetBtn">Hard reset…</button></div>
+        <p class="note version" id="version">Rumor Mill v0.3 · Brightrune Studios</p>
+      </section>
+    </div>
+
+    <nav id="tabbar">
+      <button data-tab="spreaders" class="on"><span>🏠</span>Spreaders</button>
+      <button data-tab="upgrades"><span>⬆️</span>Upgrades<i class="badge" id="upgradeBadge" hidden></i></button>
+      <button data-tab="rumor"><span>🗣️</span>Rumor</button>
+      <button data-tab="legend" id="legendTab" hidden><span>🌙</span>Legend<i class="badge" id="legendBadge" hidden></i></button>
+      <button data-tab="more"><span>☰</span>More<i class="badge" id="moreBadge" hidden></i></button>
+    </nav>
+  </footer>
+
+  <div id="toast"></div>
+
+  <div id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-kicker" id="modalKicker"></div>
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+      <button class="buy modal-ok" id="modalOk">Continue</button>
+      <button class="btn modal-cancel" id="modalCancel" hidden>Not yet</button>
+      <div class="modal-choices" id="modalChoices" hidden></div>
+    </div>
+  </div>
+
+  <div id="debug">
+    <b>Debug</b> <button data-dbg="close">✕</button><br>
+    Influence <button data-dbg="inf3">+1K</button><button data-dbg="inf6">+1M</button><button data-dbg="inf9">+1B</button><br>
+    Believers <button data-dbg="bel3">+1K</button><button data-dbg="bel6">+1M</button><br>
+    Speed <button data-dbg="spd1" class="on">×1</button><button data-dbg="spd10">×10</button><button data-dbg="spd100">×100</button><br>
+    <button data-dbg="mutate">Mutate</button><button data-dbg="debunk">Debunk</button><button data-dbg="unlock">Show upgrades</button><br>
+    Era <button data-dbg="era">Next era</button><button data-dbg="away">Away 2h</button><br>
+    <button data-dbg="event">Gossip event</button><button data-dbg="target">Villager</button><button data-dbg="messenger">Messenger</button><br>
+    Legend <button data-dbg="peak">Peak → Legend-ready</button><button data-dbg="lore">+25 Lore</button>
+  </div>
+</div>
+</body>
+</html>

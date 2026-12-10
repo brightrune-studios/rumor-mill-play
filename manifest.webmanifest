@@ -1,0 +1,10 @@
+{
+  "name": "Rumor Mill",
+  "short_name": "Rumor Mill",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3ead6",
+  "theme_color": "#cfe6ee",
+  "start_url": "./",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
